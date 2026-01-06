@@ -1,0 +1,153 @@
+================================================================================
+GUÍA RÁPIDA DE INICIO - E-COMMERCE ANALYTICS
+================================================================================
+
+📦 INSTALACIÓN Y CONFIGURACIÓN
+================================================================================
+
+1. Instalar dependencias de Python:
+
+   python3 -m pip install --user pyspark==3.5.3 pandas numpy matplotlib seaborn
+
+2. Configurar variables de entorno (agregar a ~/.bashrc):
+
+   export SPARK_HOME=/usr/local/spark
+   export HADOOP_HOME=/home/cinnmint/hadoop-3.4.1
+   export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk-amd64
+   export PATH=$PATH:$SPARK_HOME/bin:$HADOOP_HOME/bin
+
+3. Iniciar servicios de Hadoop:
+
+   $HADOOP_HOME/sbin/start-dfs.sh
+   $HADOOP_HOME/sbin/start-yarn.sh
+
+4. Cargar dataset a HDFS:
+
+   $HADOOP_HOME/bin/hdfs dfs -mkdir -p /user/hadoop/ecommerce/raw
+   $HADOOP_HOME/bin/hdfs dfs -put data.csv /user/hadoop/ecommerce/raw/
+
+🚀 EJECUCIÓN
+================================================================================
+
+OPCIÓN 1 - Pipeline completo (automático):
+
+   ./run_full_pipeline.sh
+
+   Ejecuta todo el flujo: EDA → ML → Dashboard
+   Tiempo total: ~20-30 minutos
+
+OPCIÓN 2 - Paso a paso (manual):
+
+   # Paso 1: Análisis Exploratorio (~15-25 min)
+   python3 ecommerce_eda_spark.py
+
+   # Paso 2: Modelo ML (~3-5 min)
+   python3 simple_ml_model.py
+
+   # Paso 3: Dashboard (~1 min)
+   python3 create_dashboard.py
+
+📊 RESULTADOS
+================================================================================
+
+Después de la ejecución, encontrarás:
+
+• eda_results/
+  - 10 archivos .txt con análisis completo del dataset
+  - Incluye: estadísticas, conversión, categorías, marcas, etc.
+
+• ml_results/
+  - 01_model_metrics.txt: AUC, Accuracy, Confusion Matrix
+  - 02_feature_importance.txt: Importancia de variables
+
+• dashboard/
+  - dashboard.html: Dashboard interactivo
+  - 6 visualizaciones PNG
+
+VER RESULTADOS:
+
+   # Resumen ejecutivo
+   cat eda_results/11_executive_summary.txt
+
+   # Métricas ML
+   cat ml_results/01_model_metrics.txt
+
+   # Abrir dashboard
+   xdg-open dashboard/dashboard.html
+
+🔍 LO QUE HACE CADA SCRIPT
+================================================================================
+
+1. ecommerce_eda_spark.py (19 KB)
+   - Lee 42.4M eventos desde HDFS
+   - Calcula estadísticas descriptivas
+   - Analiza patrones horarios y diarios
+   - Identifica top categorías y marcas
+   - Calcula funnel de conversión
+   - Genera 10 reportes en formato texto
+
+2. simple_ml_model.py (14 KB)
+   - Crea features de comportamiento de usuario
+   - Entrena modelo Logistic Regression
+   - Usa sample del 10% para rapidez
+   - Predice propensión a compra
+   - Genera métricas: AUC, Accuracy, Precision, Recall
+   - Tiempo: 3-5 minutos
+
+3. create_dashboard.py (25 KB)
+   - Lee resultados de EDA y ML
+   - Genera 6 visualizaciones con matplotlib/seaborn
+   - Crea dashboard HTML responsive
+   - Incluye KPIs y recomendaciones estratégicas
+   - Tiempo: < 1 minuto
+
+4. run_full_pipeline.sh (3 KB)
+   - Script bash que ejecuta todo en orden
+   - Verifica prerequisitos
+   - Maneja errores
+   - Muestra progreso y tiempos
+
+🛠️ TROUBLESHOOTING
+================================================================================
+
+ERROR: "Connection refused to localhost:9000"
+→ Solución:
+  jps  # Verificar que NameNode esté corriendo
+  $HADOOP_HOME/sbin/start-dfs.sh
+
+ERROR: "Java heap space"
+→ Solución: Aumentar memoria en spark-defaults.conf
+  spark.driver.memory=8g
+  spark.executor.memory=8g
+
+ERROR: "No module named 'pyspark'"
+→ Solución:
+  python3 -m pip install --user pyspark==3.5.3
+
+ERROR: Dataset no encontrado
+→ Solución:
+  $HADOOP_HOME/bin/hdfs dfs -put data.csv /user/hadoop/ecommerce/raw/
+
+📈 RESULTADOS ESPERADOS
+================================================================================
+
+EDA:
+  • 42.4M eventos analizados
+  • 3.02M usuarios
+  • $230M en revenue
+  • Conversión: 1.82% (View → Purchase)
+
+ML:
+  • AUC-ROC: 0.9661 (96.6%)
+  • Accuracy: 98.13%
+  • Modelo predice compradores con alta precisión
+
+Dashboard:
+  • 6 visualizaciones interactivas
+  • KPIs principales
+  • Recomendaciones accionables
+  • Insights de negocio
+
+================================================================================
+Para más detalles, ver README.md
+================================================================================
